@@ -1,0 +1,67 @@
+workflows:
+  delta-unsigned:
+    name: Delta fork - unsigned IPA
+    max_build_duration: 90
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+      vars:
+        XCODE_WORKSPACE: Delta.xcworkspace
+        XCODE_SCHEME: Delta
+    scripts:
+      - name: Toolchain info
+        script: |
+          set -eo pipefail
+          xcodebuild -version
+          swift --version
+          git lfs version || true
+          pod --version || true
+      - name: Fetch submodules and LFS content
+        script: |
+          set -eo pipefail
+          git submodule sync --recursive
+          git submodule update --init --recursive
+          git lfs install --local || true
+          git lfs pull || true
+          git submodule foreach --recursive 'git lfs install --local >/dev/null 2>&1 || true; git lfs pull || true'
+          echo "--- submodule status ---"
+          git submodule status --recursive | head -40
+          echo "--- sample core files ---"
+          ls -la Cores/MelonDSDeltaCore | head -20
+      - name: Build unsigned archive
+        script: |
+          set -eo pipefail
+          xcodebuild \
+            -workspace "$XCODE_WORKSPACE" \
+            -scheme "$XCODE_SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$CM_BUILD_DIR/build/MotP.xcarchive" \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" \
+            archive
+      - name: Package IPA
+        script: |
+          set -eo pipefail
+          cd "$CM_BUILD_DIR/build"
+          rm -rf Payload MotP-unsigned.ipa
+          mkdir -p Payload
+          APP_PATH="MotP.xcarchive/Products/Applications/Delta.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "Delta.app not found; listing products:"
+            find MotP.xcarchive/Products -maxdepth 3
+            exit 1
+          fi
+          cp -R "$APP_PATH" Payload/
+          zip -r9 MotP-unsigned.ipa Payload
+          ls -lh MotP-unsigned.ipa
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' Payload/Delta.app/Info.plist
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' Payload/Delta.app/Info.plist
+    artifacts:
+      - build/*.ipa
+      - build/MotP.xcarchive
+    publishing:
+      email:
+        recipients: []

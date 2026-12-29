@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+﻿<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
@@ -133,6 +133,8 @@
 			</array>
 		</dict>
 	</array>
+		<key>CFBundleDisplayName</key>
+	<string>Jake Hunter</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -216,7 +218,7 @@
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Please allow Delta to save screenshots to your Photo Library.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Press “OK” to allow Delta to use images from your Photo Library as game artwork.</string>
+	<string>Press â€œOKâ€ to allow Delta to use images from your Photo Library as game artwork.</string>
 	<key>NSUserActivityTypes</key>
 	<array>
 		<string>com.rileytestut.Delta.PlayGame</string>
