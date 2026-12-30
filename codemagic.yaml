@@ -62,6 +62,3 @@ workflows:
     artifacts:
       - build/*.ipa
       - build/MotP.xcarchive
-    publishing:
-      email:
-        recipients: []
